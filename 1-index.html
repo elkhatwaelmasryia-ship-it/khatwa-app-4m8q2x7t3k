@@ -3109,14 +3109,26 @@ html,body{overflow-x:hidden!important;max-width:100vw!important}
 </style>
 
 <style id="kh-navpin">
-/* the bottom bar must stay pinned while the page scrolls */
+/* bottom bar: stays pinned, hides on scroll down, returns on scroll up */
 .kh-in{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
-nav.nav{transition:none!important}
-nav.kh-hide{display:grid!important;transform:none!important}
+nav.nav{transition:transform .28s cubic-bezier(.3,.9,.3,1),opacity .28s ease!important;will-change:transform}
+nav.nav.kh-down{transform:translateY(150%)!important;opacity:0!important}
 </style>
 <script id="kh-navpin-js">(function(){
   function pin(){var n=document.querySelector('nav.nav');if(n&&n.parentElement!==document.documentElement){document.documentElement.appendChild(n);}}
-  pin();document.addEventListener('DOMContentLoaded',pin);setInterval(pin,250);
+  pin();document.addEventListener('DOMContentLoaded',pin);setInterval(pin,400);
+  var last=0,down=false;
+  function y(){return document.body.scrollTop||window.scrollY||document.documentElement.scrollTop||0;}
+  function onScroll(){
+    var n=document.querySelector('nav.nav');if(!n)return;
+    var cur=y(),d=cur-last;
+    if(cur<50){ if(down){down=false;n.classList.remove('kh-down');} last=cur; return; }
+    if(d>4&&!down){down=true;n.classList.add('kh-down');}
+    else if(d<-4&&down){down=false;n.classList.remove('kh-down');}
+    last=cur;
+  }
+  document.addEventListener('scroll',onScroll,true);
+  document.addEventListener('touchmove',function(){setTimeout(onScroll,0)},{passive:true,capture:true});
 })();</script>
 <style id="kh-role-space">
 .v:has(> .rl){row-gap:14px!important}
